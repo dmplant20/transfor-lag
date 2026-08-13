@@ -1,0 +1,137 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "hermes/change-request.schema.json",
+  "title": "Hermes Change Request",
+  "description": "Input contract for the Hermes Validation Engine. A proposal must supply this so the 11 safety checks can run before any implementation.",
+  "type": "object",
+  "required": ["id", "title", "description"],
+  "additionalProperties": true,
+  "properties": {
+    "id": { "type": "string", "description": "Stable identifier for the change." },
+    "title": { "type": "string" },
+    "description": { "type": "string" },
+    "author": { "type": "string" },
+
+    "existingFunctionalityReviewed": {
+      "type": "boolean",
+      "description": "Confirms the codebase was audited for overlapping capability (Check 1)."
+    },
+    "functionalityKeywords": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Keywords the engine greps for to detect duplicate functionality."
+    },
+
+    "targets": {
+      "type": "object",
+      "description": "Files this change will create/modify/delete (repo-relative paths).",
+      "properties": {
+        "create": { "type": "array", "items": { "type": "string" } },
+        "modify": { "type": "array", "items": { "type": "string" } },
+        "delete": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+
+    "approvals": {
+      "type": "object",
+      "description": "Explicit human approvals for otherwise-gated actions.",
+      "properties": {
+        "newDatabaseTables": { "type": "boolean" },
+        "newApis": { "type": "boolean" }
+      }
+    },
+
+    "costImpact": {
+      "type": "object",
+      "description": "Check 4.",
+      "properties": {
+        "monthlyDeltaUsd": { "type": "number" },
+        "reviewThresholdUsd": { "type": "number" },
+        "newPaidServices": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+
+    "dataImpact": {
+      "type": "object",
+      "description": "Check 5. modifiesProductionData:true is always blocked.",
+      "properties": {
+        "assessed": { "type": "boolean" },
+        "modifiesProductionData": { "type": "boolean" },
+        "destructiveOperations": { "type": "boolean" },
+        "migrations": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+
+    "databaseImpact": {
+      "type": "object",
+      "description": "Check 3. newTables require approvals.newDatabaseTables.",
+      "properties": {
+        "reviewedSchema": { "type": "boolean" },
+        "reusedTables": { "type": "array", "items": { "type": "string" } },
+        "newTables": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+
+    "apiImpact": {
+      "type": "object",
+      "description": "Checks 2 & 6. newApis require approvals.newApis.",
+      "properties": {
+        "assessed": { "type": "boolean" },
+        "reviewedExisting": { "type": "boolean" },
+        "reusedApis": { "type": "array", "items": { "type": "string" } },
+        "newApis": { "type": "array", "items": { "type": "string" } },
+        "breakingChanges": { "type": "boolean" }
+      }
+    },
+
+    "integrationRisk": {
+      "type": "object",
+      "description": "Check 7.",
+      "properties": {
+        "assessed": { "type": "boolean" },
+        "level": { "type": "string", "enum": ["none", "low", "medium", "high"] },
+        "affectedSystems": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+
+    "backup": {
+      "type": "object",
+      "description": "Check 8.",
+      "properties": {
+        "available": { "type": "boolean" },
+        "verified": { "type": "boolean" },
+        "location": { "type": "string" },
+        "baselineCommit": { "type": "string" }
+      }
+    },
+
+    "rollback": {
+      "type": "object",
+      "description": "Check 9. possible:false is blocked; a procedure is required.",
+      "properties": {
+        "possible": { "type": "boolean" },
+        "procedure": { "type": "string" }
+      }
+    },
+
+    "testPlan": {
+      "type": "object",
+      "description": "Check 10.",
+      "properties": {
+        "steps": { "type": "array", "items": { "type": "string" } },
+        "regressionCovered": { "type": "boolean" }
+      }
+    },
+
+    "deployment": {
+      "type": "object",
+      "description": "Check 11. deployNow:true is always blocked (analyze-and-propose only).",
+      "properties": {
+        "assessed": { "type": "boolean" },
+        "deployNow": { "type": "boolean" },
+        "strategy": { "type": "string" },
+        "level": { "type": "string", "enum": ["none", "low", "medium", "high"] }
+      }
+    }
+  }
+}

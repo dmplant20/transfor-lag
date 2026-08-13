@@ -1,0 +1,22 @@
+{
+  "id": "CR-BAD-0002",
+  "title": "Unsafe example — violates multiple Hermes rules",
+  "description": "Illustrative proposal that deliberately breaks the rules so the engine's BLOCK behavior is demonstrable. Not intended to be implemented.",
+  "author": "example",
+
+  "existingFunctionalityReviewed": false,
+
+  "dataImpact": { "assessed": true, "modifiesProductionData": true },
+
+  "databaseImpact": { "reviewedSchema": true, "newTables": ["translations_cache"] },
+
+  "apiImpact": { "assessed": true, "reviewedExisting": true, "newApis": ["POST /api/translate"] },
+
+  "approvals": { "newDatabaseTables": false, "newApis": false },
+
+  "rollback": { "possible": false },
+
+  "testPlan": { "steps": [] },
+
+  "deployment": { "assessed": true, "deployNow": true }
+}

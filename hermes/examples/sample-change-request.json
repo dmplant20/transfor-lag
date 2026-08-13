@@ -1,0 +1,89 @@
+{
+  "id": "CR-0001",
+  "title": "Add Hermes Validation Engine (first safety layer)",
+  "description": "Introduce an analysis-only validation engine under hermes/ that runs the 11 mandatory safety checks against a proposed change before any implementation. Purely additive; does not touch the existing translator app.",
+  "author": "DMC AI OS",
+
+  "existingFunctionalityReviewed": true,
+  "functionalityKeywords": ["hermes-validation-engine"],
+
+  "targets": {
+    "create": [
+      "hermes/README.md",
+      "hermes/ARCHITECTURE.md",
+      "hermes/validation-engine.js",
+      "hermes/cli.js",
+      "hermes/lib/codebase.js",
+      "hermes/checks/index.js",
+      "hermes/checks/_finding.js",
+      "hermes/checks/existing-functionality.js",
+      "hermes/checks/existing-api.js",
+      "hermes/checks/existing-db-table.js",
+      "hermes/checks/cost-impact.js",
+      "hermes/checks/data-impact.js",
+      "hermes/checks/api-impact.js",
+      "hermes/checks/integration-risk.js",
+      "hermes/checks/backup-status.js",
+      "hermes/checks/rollback-possibility.js",
+      "hermes/checks/test-plan.js",
+      "hermes/checks/deployment-risk.js",
+      "hermes/schema/change-request.schema.json",
+      "hermes/examples/sample-change-request.json",
+      "hermes/examples/blocked-change-request.json",
+      "hermes/test/validation-engine.test.js"
+    ],
+    "modify": [],
+    "delete": []
+  },
+
+  "approvals": { "newDatabaseTables": false, "newApis": false },
+
+  "costImpact": { "monthlyDeltaUsd": 0, "reviewThresholdUsd": 25, "newPaidServices": [] },
+
+  "dataImpact": {
+    "assessed": true,
+    "modifiesProductionData": false,
+    "destructiveOperations": false,
+    "migrations": []
+  },
+
+  "databaseImpact": { "reviewedSchema": true, "reusedTables": [], "newTables": [] },
+
+  "apiImpact": {
+    "assessed": true,
+    "reviewedExisting": true,
+    "reusedApis": [],
+    "newApis": [],
+    "breakingChanges": false
+  },
+
+  "integrationRisk": { "assessed": true, "level": "none", "affectedSystems": [] },
+
+  "backup": {
+    "available": false,
+    "baselineCommit": "31d80b1",
+    "location": "git (branch claude/hermes-validation-engine-y9kkl7)"
+  },
+
+  "rollback": {
+    "possible": true,
+    "procedure": "Delete the hermes/ directory (all files are new/additive) or git reset --hard 31d80b1. The existing translator app is untouched."
+  },
+
+  "testPlan": {
+    "steps": [
+      "Run: node hermes/test/validation-engine.test.js (all assertions pass, exit 0).",
+      "Run: node hermes/cli.js hermes/examples/sample-change-request.json (verdict APPROVED).",
+      "Run: node hermes/cli.js hermes/examples/blocked-change-request.json (verdict BLOCKED).",
+      "Confirm index.html is byte-for-byte unchanged (git diff --stat shows only additions under hermes/)."
+    ],
+    "regressionCovered": true
+  },
+
+  "deployment": {
+    "assessed": true,
+    "deployNow": false,
+    "strategy": "None — analyze-and-propose phase only; no deployment.",
+    "level": "none"
+  }
+}
